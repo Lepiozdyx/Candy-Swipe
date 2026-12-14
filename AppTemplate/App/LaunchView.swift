@@ -53,6 +53,7 @@ private struct LoadingView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: 250, maxHeight: 250)
+                .clipShape(Circle())
                 .scaleEffect(isPulsing ? 0.7 : 1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background {
@@ -81,3 +82,8 @@ private struct LoadingView: View {
         }
     }
 }
+
+#Preview {
+    LoadingView()
+}
+
