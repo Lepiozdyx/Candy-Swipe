@@ -1,14 +1,11 @@
 import SwiftUI
 
-@main
-struct CandySwipeApp: App {
+struct CandySwipeApp: View {
     @State private var store = Store()
-    var body: some Scene {
-        WindowGroup {
-            RootView()
-                .environment(store)
-                .preferredColorScheme(.light)
-        }
+    var body: some View {
+        RootView()
+            .environment(store)
+            .preferredColorScheme(.light)
     }
 }
 

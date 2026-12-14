@@ -30,7 +30,16 @@ struct MatchView: View {
 
     @State private var tiles: [MTile] = []
     @State private var nextID = 0
-    @State private var cell: CGFloat = 48
+    @State private var availableSize: CGSize = .zero
+
+    private var cell: CGFloat {
+        guard availableSize != .zero else { return 48 }
+        // Keep room for the header, controls, board trim and optional coin button.
+        let height = availableSize.height - 310 - (lowCoins ? 58 : 0)
+        let side = min(availableSize.width - 32 - 28, height)
+        return max(1, min(52, (side / CGFloat(MatchView.n)).rounded(.down)))
+    }
+
     @State private var betIndex = 0
     @State private var playing = false
     @State private var busy = false
@@ -58,7 +67,7 @@ struct MatchView: View {
                 CandySky(top: def.color.opacity(0.55), bottom: Color(hex: 0xFFE7C7))
                 LinearGradient(colors: [def.color.opacity(0.35), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea()
 
-                VStack(spacing: 10) {
+                VStack(spacing: g.size.height < 700 ? 8 : 10) {
                     topBar
                     Spacer(minLength: 0)
                     Text(def.slot).font(F.display(32)).candyTitle(def.dark).lineLimit(1).minimumScaleFactor(0.6)
@@ -83,9 +92,7 @@ struct MatchView: View {
                         .transition(.opacity).zIndex(3)
                 }
             }
-            .onChange(of: g.size.width, initial: true) { _, w in
-                cell = min(52, ((w - 32 - 28) / CGFloat(MatchView.n)).rounded(.down))
-            }
+            .onChange(of: g.size, initial: true) { _, size in availableSize = size }
         }
         .onAppear { if tiles.isEmpty { newBoard() } }
         .task(id: idle) {
@@ -252,7 +259,7 @@ struct MatchView: View {
                     lowCoins = false
                     store.add(coins: 3_000, from: CGPoint(x: boardFrame.midX, y: boardFrame.maxY))
                 } label: {
-                    HStack(spacing: 6) { Text("Get free coins"); CoinIcon(size: 20); Text("3,000") }
+                    HStack(spacing: 6) { Text("Get free coins").fixedSize(); CoinIcon(size: 20); Text("3,000") }
                 }
                 .buttonStyle(JellyButton(color: C.mint, dark: C.mintDeep))
                 .transition(.scale.combined(with: .opacity))

@@ -79,7 +79,17 @@ struct SlotView: View {
     @State private var cols: [ReelCol]
     @State private var betIndex = 0
     @State private var busy = false
-    @State private var cell: CGFloat = 64
+    @State private var availableSize: CGSize = .zero
+
+    private var cell: CGFloat {
+        guard availableSize != .zero else { return 64 }
+        // Keep room for the header, controls, board trim and optional coin button.
+        let height = availableSize.height - 370 - (lowCoins ? 58 : 0)
+        let n = CGFloat(def.reels)
+        let width = availableSize.width - 32 - 48 - gap * (n - 1)
+        return max(1, min(def.reels == 3 ? 96 : 70, width / n, height / 3).rounded(.down))
+    }
+
     @State private var winIDs: Set<UUID> = []
     @State private var popIDs: Set<UUID> = []
     @State private var winLines: [Int] = []
@@ -109,7 +119,7 @@ struct SlotView: View {
                 CandySky(top: def.color.opacity(0.55), bottom: Color(hex: 0xFFE7C7))
                 LinearGradient(colors: [def.color.opacity(0.35), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea()
 
-                VStack(spacing: 12) {
+                VStack(spacing: g.size.height < 700 ? 8 : 12) {
                     topBar
                     Spacer(minLength: 0)
                     Text(def.slot).font(F.display(32)).candyTitle(def.dark).lineLimit(1).minimumScaleFactor(0.6)
@@ -134,10 +144,7 @@ struct SlotView: View {
                         .transition(.opacity).zIndex(3)
                 }
             }
-            .onChange(of: g.size.width, initial: true) { _, w in
-                let n = CGFloat(def.reels)
-                cell = min(def.reels == 3 ? 96 : 70, ((w - 32 - 48 - gap * (n - 1)) / n).rounded(.down))
-            }
+            .onChange(of: g.size, initial: true) { _, size in availableSize = size }
         }
     }
 
@@ -272,7 +279,7 @@ struct SlotView: View {
                     store.add(coins: 3_000, from: CGPoint(x: gridFrame.midX, y: gridFrame.maxY))
                     message = "Sugar rescue! Enjoy 3,000 free coins"
                 } label: {
-                    HStack(spacing: 6) { Text("Get free coins"); CoinIcon(size: 20); Text("3,000") }
+                    HStack(spacing: 6) { Text("Get free coins").fixedSize(); CoinIcon(size: 20); Text("3,000") }
                 }
                 .buttonStyle(JellyButton(color: C.mint, dark: C.mintDeep))
                 .transition(.scale.combined(with: .opacity))
@@ -664,13 +671,13 @@ struct PaytableView: View {
                 ScrollView {
                     VStack(spacing: 6) {
                         ForEach(Candy.allCases.reversed()) { c in
-                            HStack(spacing: 10) {
+                            HStack(spacing: 5) {
                                 CandyView(candy: c).frame(width: 44, height: 44)
-                                Text(c.name).font(F.bold(14)).foregroundStyle(C.ink).frame(maxWidth: .infinity, alignment: .leading)
+                                Text(c.name).font(F.bold(14)).foregroundStyle(C.ink).lineLimit(2).minimumScaleFactor(0.8).frame(maxWidth: .infinity, alignment: .leading)
                                 ForEach(def.reels == 3 ? [0] : [0, 1, 2], id: \.self) { k in
                                     VStack(spacing: 0) {
                                         Text("×\(k + 3)").font(F.bold(10)).foregroundStyle(C.ink.opacity(0.5))
-                                        Text(short(value(c, k))).font(F.bold(13)).foregroundStyle(def.dark)
+                                        Text(short(value(c, k))).lineLimit(1).minimumScaleFactor(0.8).font(F.bold(13)).foregroundStyle(def.dark)
                                     }
                                     .frame(width: 50)
                                 }

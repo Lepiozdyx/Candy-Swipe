@@ -30,27 +30,33 @@ struct OnboardingView: View {
                 TabView(selection: $page) {
                     ForEach(0..<4, id: \.self) { i in
                         VStack(spacing: 18) {
-                            Spacer(minLength: 0)
-                            Group {
-                                switch i {
-                                case 0: LogoArt(active: page == 0)
-                                case 1: MiniSlotArt(active: page == 1)
-                                case 2: CityBuildArt(active: page == 2)
-                                default: UnlockArt(active: page == 3)
+                            GeometryReader { space in
+                                let side = min(space.size.width, space.size.height)
+                                Group {
+                                    switch i {
+                                    case 0: LogoArt(active: page == 0)
+                                    case 1: MiniSlotArt(active: page == 1)
+                                    case 2: CityBuildArt(active: page == 2)
+                                    default: UnlockArt(active: page == 3)
+                                    }
                                 }
+                                .frame(width: 380, height: 380)
+                                .scaleEffect(side / 380)
+                                .position(x: space.size.width / 2, y: space.size.height / 2)
                             }
-                            .frame(height: 380)
+                            .frame(maxHeight: 380)
                             Text(pages[i].0)
                                 .font(F.display(i == 0 ? 32 : 36)).candyTitle()
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2).minimumScaleFactor(0.7)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(pages[i].1)
                                 .font(F.body(17, .semibold)).foregroundStyle(C.ink.opacity(0.8))
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 28)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
                         }
+                        .padding(.vertical, 18)
                         .tag(i)
                     }
                 }
